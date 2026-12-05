@@ -13,6 +13,7 @@ deps:
   hwcore: ^0.1
   amba: ^0.1
   tilelink: ^0.1
+  wishbone: ^0.1
 area:
   probe:
     module: mkApb4ToAxi4LiteProbe
@@ -30,9 +31,9 @@ area:
     tool: ecc
     pdk: ics55
     freq_mhz: 100
-    measured: '2026-09-16'
-    toolchain: bsc 2026.01 · yosys 0.68+195 · ecc 0.1.0a11
-    gen_digest: sha256:1169802d1c1d66fd
+    measured: '2026-12-06'
+    toolchain: bsc 2026.01 · ecc 0.1.0a12
+    gen_digest: sha256:ab959645b80e4065
 params:
   aw:
     type: choice

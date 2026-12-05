@@ -8,6 +8,7 @@ import Bus::*;
 import Apb4::*;
 import Axi4Lite::*;
 import Tilelink::*;
+import Wishbone::*;
 
 interface Apb4ToAxi4Lite#(numeric type aw, numeric type dw);
   interface Apb4SlavePins#(aw, dw)      apb;
@@ -33,6 +34,30 @@ module [Module] mkApb4ToTlul(Apb4ToTlul#(aw, dw, sw))
   Apb4SlavePins#(aw, dw) up <- bridge(w.slave);
   interface apb = up;
   interface tl  = w.master;
+endmodule
+
+interface Apb4ToWb#(numeric type aw, numeric type dw);
+  interface Apb4SlavePins#(aw, dw) apb;
+  interface WbMasterPins#(aw, dw)  wb;
+endinterface
+
+module [Module] mkApb4ToWb(Apb4ToWb#(aw, dw));
+  WbWire#(aw, dw)        w  <- mkWbWire;
+  Apb4SlavePins#(aw, dw) up <- bridge(w.slave);
+  interface apb = up;
+  interface wb  = w.master;
+endmodule
+
+interface WbToAxi4Lite#(numeric type aw, numeric type dw);
+  interface WbSlavePins#(aw, dw)        wb;
+  interface Axi4LiteMasterPins#(aw, dw) axi;
+endinterface
+
+module [Module] mkWbToAxi4Lite(WbToAxi4Lite#(aw, dw));
+  Axi4LiteWire#(aw, dw) w  <- mkAxi4LiteWire;
+  WbSlavePins#(aw, dw)  up <- bridge(w.slave);
+  interface wb  = up;
+  interface axi = w.master;
 endmodule
 
 endpackage

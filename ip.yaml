@@ -1,12 +1,12 @@
 name: bridge
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 kind: library
 lang: bsv
 identity:
   slug: bridge-tapeout-bsv
-  display_name: Bridges between buses
-  summary: Bridges an APB4 host to AXI4-Lite and TL-UL targets through the bus-neutral stalling contract.
+  display_name: Bridges between buses and protocol monitors
+  summary: Bidirectional APB4, AXI4-Lite, TL-UL and Wishbone bridges plus protocol compliance monitors.
   category: infrastructure
   maturity: simulated
 deps:
@@ -33,7 +33,7 @@ area:
     freq_mhz: 100
     measured: '2026-12-06'
     toolchain: bsc 2026.01 · ecc 0.1.0a12
-    gen_digest: sha256:ab959645b80e4065
+    gen_digest: sha256:73b4ba35024d4d1a
 params:
   aw:
     type: choice

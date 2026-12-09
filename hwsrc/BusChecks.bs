@@ -1,0 +1,19 @@
+package BusChecks(
+  isWordAligned,
+  isWriteStrobeNonZero,
+  isValidAvmmResp,
+  isObiHoldViolation
+) where
+
+isWordAligned :: Bit aw -> Bool
+isWordAligned addr = (addr & 3) == 0
+
+isWriteStrobeNonZero :: Bit sw -> Bool
+isWriteStrobeNonZero strb = strb /= 0
+
+isValidAvmmResp :: Bit 2 -> Bool
+isValidAvmmResp rsp = (rsp == 0) || (rsp == 2) || (rsp == 3)
+
+isObiHoldViolation :: Bool -> Bool -> Bit aw -> Bool -> Bool -> Bit aw -> Bool
+isObiHoldViolation prevPend prevWe prevAddr curReq curWe curAddr =
+  prevPend && ((not curReq) || (curWe /= prevWe) || (curAddr /= prevAddr))

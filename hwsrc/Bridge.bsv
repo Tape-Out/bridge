@@ -9,6 +9,11 @@ import Apb4::*;
 import Axi4Lite::*;
 import Tilelink::*;
 import Wishbone::*;
+import Obi::*;
+import Regbus::*;
+import LiteCsr::*;
+import Avalon::*;
+import BusChecks::*;
 
 interface Apb4ToAxi4Lite#(numeric type aw, numeric type dw);
   interface Apb4SlavePins#(aw, dw)      apb;
@@ -164,6 +169,118 @@ module mkAxi4LiteMonitor(Axi4LiteMonitorIfc#(aw));
   endmethod
   method Bool fault = err;
   method Action clear; clrPw.send; endmethod
+endmodule
+
+
+interface ObiToRegbus#(numeric type aw, numeric type dw);
+  interface ObiSlavePins#(aw, dw)     obi;
+  interface RegbusMasterPins#(aw, dw) regbus;
+endinterface
+
+module mkObiToRegbus(ObiToRegbus#(aw, dw));
+  RegbusWire#(aw, dw) w <- mkRegbusWire;
+  ObiSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface obi    = u;
+  interface regbus = w.master;
+endmodule
+
+interface Axi4LiteToObi#(numeric type aw, numeric type dw);
+  interface Axi4LiteSlavePins#(aw, dw) axi;
+  interface ObiMasterPins#(aw, dw)     obi;
+endinterface
+
+module mkAxi4LiteToObi(Axi4LiteToObi#(aw, dw));
+  ObiWire#(aw, dw) w <- mkObiWire;
+  Axi4LiteSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface axi = u;
+  interface obi = w.master;
+endmodule
+
+interface ObiToAxi4Lite#(numeric type aw, numeric type dw);
+  interface ObiSlavePins#(aw, dw)       obi;
+  interface Axi4LiteMasterPins#(aw, dw) axi;
+endinterface
+
+module mkObiToAxi4Lite(ObiToAxi4Lite#(aw, dw));
+  Axi4LiteWire#(aw, dw) w <- mkAxi4LiteWire;
+  ObiSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface obi = u;
+  interface axi = w.master;
+endmodule
+
+interface Apb4ToLiteCsr#(numeric type aw, numeric type dw);
+  interface Apb4SlavePins#(aw, dw)    apb;
+  interface LiteCsrMasterPins#(aw, dw) csr;
+endinterface
+
+module mkApb4ToLiteCsr(Apb4ToLiteCsr#(aw, dw));
+  LiteCsrWire#(aw, dw) w <- mkLiteCsrWire;
+  Apb4SlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface apb = u;
+  interface csr = w.master;
+endmodule
+
+interface WbToLiteCsr#(numeric type aw, numeric type dw);
+  interface WbSlavePins#(aw, dw)       wb;
+  interface LiteCsrMasterPins#(aw, dw) csr;
+endinterface
+
+module mkWbToLiteCsr(WbToLiteCsr#(aw, dw));
+  LiteCsrWire#(aw, dw) w <- mkLiteCsrWire;
+  WbSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface wb  = u;
+  interface csr = w.master;
+endmodule
+
+interface AvmmToAxi4Lite#(numeric type aw, numeric type dw);
+  interface AvmmSlavePins#(aw, dw)      avmm;
+  interface Axi4LiteMasterPins#(aw, dw) axi;
+endinterface
+
+module mkAvmmToAxi4Lite(AvmmToAxi4Lite#(aw, dw));
+  Axi4LiteWire#(aw, dw) w <- mkAxi4LiteWire;
+  AvmmSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface avmm = u;
+  interface axi  = w.master;
+endmodule
+
+interface Axi4LiteToAvmm#(numeric type aw, numeric type dw);
+  interface Axi4LiteSlavePins#(aw, dw) axi;
+  interface AvmmMasterPins#(aw, dw)    avmm;
+endinterface
+
+module mkAxi4LiteToAvmm(Axi4LiteToAvmm#(aw, dw));
+  AvmmWire#(aw, dw) w <- mkAvmmWire;
+  Axi4LiteSlavePins#(aw, dw) u <- liftModule(bridge(w.slave));
+  interface axi  = u;
+  interface avmm = w.master;
+endmodule
+
+interface ObiMonitorIfc#(numeric type aw);
+  method Action sample(Bool req, Bool gnt, Bool we, Bit#(aw) addr, Bool rvalid);
+  method Bool   fault;
+  method Action clear;
+endinterface
+
+module mkObiMonitor(ObiMonitorIfc#(aw));
+  Reg#(Bool)     pendR[2]  <- mkCReg(2, False);
+  Reg#(Bool)     weR       <- mkReg(False);
+  Reg#(Bit#(aw)) addrR     <- mkReg(0);
+  Reg#(Bool)     faultR[2] <- mkCReg(2, False);
+
+  method Action sample(Bool req, Bool gnt, Bool we, Bit#(aw) addr, Bool rvalid);
+    if (isObiHoldViolation(pendR[0], weR, addrR, req, we, addr))
+      faultR[0] <= True;
+    if (req && !gnt) begin
+      pendR[0] <= True;
+      weR      <= we;
+      addrR    <= addr;
+    end else begin
+      pendR[0] <= False;
+    end
+  endmethod
+  method Bool   fault = faultR[1];
+  method Action clear; faultR[1] <= False; pendR[1] <= False; endmethod
 endmodule
 
 endpackage

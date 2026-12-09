@@ -2,7 +2,9 @@ name: bridge
 version: 0.1.0
 spec: '0.3'
 kind: library
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: bridge-tapeout-bsv
   display_name: Bridges between buses and protocol monitors
@@ -14,6 +16,8 @@ deps:
   amba: ^0.1
   tilelink: ^0.1
   wishbone: ^0.1
+  obi: ^0.1
+  avalon: ^0.1
 area:
   probe:
     module: mkApb4ToAxi4LiteProbe
@@ -31,9 +35,9 @@ area:
     tool: ecc
     pdk: ics55
     freq_mhz: 100
-    measured: '2026-12-06'
+    measured: '2026-12-09'
     toolchain: bsc 2026.01 · ecc 0.1.0a12
-    gen_digest: sha256:73b4ba35024d4d1a
+    gen_digest: sha256:c7cf1c8422dbf6e5
 params:
   aw:
     type: choice

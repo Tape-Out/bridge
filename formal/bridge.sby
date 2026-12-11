@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 6
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal mkBridgeFormalTop.v
+read -formal -sv bridge_props.sv
+prep -top bridge_props
+
+[files]
+build/mkBridgeFormalTop.v
+bridge_props.sv

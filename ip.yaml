@@ -1,43 +1,24 @@
 name: bridge
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: library
 lang:
 - bsv
 - bh
 identity:
-  slug: bridge-tapeout-bsv
+  slug: bridge-openxirang-bsv
   display_name: Bridges between buses and protocol monitors
-  summary: Bidirectional APB4, AXI4-Lite, TL-UL and Wishbone bridges plus protocol compliance monitors.
+  summary: Bidirectional APB4, AXI4-Lite, TL-UL and Wishbone bridges plus protocol
+    compliance monitors.
   category: infrastructure
-  maturity: simulated
+  maturity: formal
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
   amba: ^0.1
   tilelink: ^0.1
   wishbone: ^0.1
   obi: ^0.1
   avalon: ^0.1
-area:
-  probe:
-    module: mkApb4ToAxi4LiteProbe
-    src: htest/Probe.bsv
-    check: true
-  base:
-    fixed: 966.32
-  model: single-point
-  error:
-    bound: 0.05
-    sign: over
-    note: 'the isolated probe measures 866.32, a lower bound. A binder costs more in place than on its own: for APB4 the wraps of four IPs came out up to 96.04 above the neutral top while the probe gave
-      17.92, so amba is priced at 100. This bus has no row in the xirang bus table yet, so the in-place cost cannot be measured; the price is the probe plus 100 until an assembly measures it'
-  corner:
-    tool: ecc
-    pdk: ics55
-    freq_mhz: 100
-    measured: '2026-12-09'
-    toolchain: bsc 2026.01 · ecc 0.1.0a12
-    gen_digest: sha256:c7cf1c8422dbf6e5
 params:
   aw:
     type: choice
